@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.14-blue.svg)](https://www.python.org/)
 [![CUDA](https://img.shields.io/badge/CUDA-Numba%20%40cuda.jit-76B900.svg?logo=nvidia)](https://numba.pydata.org/)
-[![Tests](https://img.shields.io/badge/Tests-24%20Passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-34%20Passing-brightgreen.svg)](tests/)
 [![BioPython](https://img.shields.io/badge/BioPython-1.88-orange.svg)](https://biopython.org/)
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
@@ -247,9 +247,35 @@ Host-to-Device and Device-to-Host transfer latency remains sub-millisecond ($<0.
 
 ---
 
+### Distributed Multi-GPU Scaling Benchmark (Dask)
+
+Run the distributed scaling benchmark to verify 50/50 balanced workload distribution between 2 GPUs:
+
+```bash
+python benchmarks/distributed_benchmark.py --gpus 2
+```
+
+*Sample output:*
+```text
+==============================================================================
+ GeneWeaver Distributed Multi-GPU Execution Summary (2 GPUs)
+==============================================================================
+ Total Base Pairs       : 161,500 bp
+ Total Chunks           : 19
+ Workload Imbalance     : 0.37% (Balanced ✓)
+------------------------------------------------------------------------------
+ GPU ID   | Chunks   | Base Pairs     | % Workload   | Time (s)   | Throughput    
+------------------------------------------------------------------------------
+ GPU 0    | 10       | 80,900         |       50.1% | 83.058     |          974 bp/s
+ GPU 1    | 9        | 80,600         |       49.9% | 82.809     |          973 bp/s
+==============================================================================
+```
+
+---
+
 ## Running Unit Tests
 
-The test suite contains **24 tests** validating sequence alignment correctness, BioPython parsing, and GPU memory lifecycle:
+The test suite contains **34 tests** validating sequence alignment correctness, BioPython parsing, GPU memory lifecycle, Textual UI, and Dask multi-GPU load balancing:
 
 ```bash
 python -m pytest tests/ -v
@@ -258,7 +284,9 @@ python -m pytest tests/ -v
 *Test breakdown:*
 - `tests/test_alignment.py` (11 tests): Global, local, semi-global score identity, gap penalties, CIGAR generation, and edge cases.
 - `tests/test_fasta_reader.py` (7 tests): BioPython FASTA stream reading, `.gz` decompression, repeat sanitization, and array chunking.
-- `tests/test_cuda_kernels.py` (6 tests): Host $\leftrightarrow$ Device transfers, pinned memory allocation, `@cuda.jit` diagonal kernels, and batch CRISPR scanning.
+- `tests/test_cuda_kernels.py` (8 tests): Host $\leftrightarrow$ Device transfers, pinned memory allocation, `@cuda.jit` diagonal kernels, and batch CRISPR scanning.
+- `tests/test_dashboard.py` (4 tests): Textual terminal interface widgets, progress bars, stat cards, and data table streaming.
+- `tests/test_scheduler.py` (4 tests): Dask multi-GPU chunk partitioning, greedy length balancing, and worker aggregation.
 
 ---
 
@@ -268,7 +296,7 @@ python -m pytest tests/ -v
 - [x] BioPython genomic streaming pipeline with overlapping NumPy chunking.
 - [x] Numba `@cuda.jit` anti-diagonal dynamic programming and batch CRISPR kernels.
 - [x] Host-Device memory management and bandwidth telemetry.
-- [ ] Multi-GPU scaling and Dask distributed dispatcher (`scheduler/chunk_dispatcher.py`).
+- [x] Multi-GPU scaling and Dask distributed dispatcher (`scheduler/chunk_dispatcher.py`).
 - [x] Textual Terminal Interface with dual progress bars, live throughput telemetry, and chunk streaming (`dashboard/`).
 - [ ] SQLite/PostgreSQL result persistence (`storage/result_repository.py`).
 
@@ -277,10 +305,3 @@ python -m pytest tests/ -v
 ## License
 
 This project is licensed under the MIT License.
-
-
-# Option 1: Via main CLI
-python main.py --dashboard
-
-# Option 2: Directly as a module
-python -m dashboard

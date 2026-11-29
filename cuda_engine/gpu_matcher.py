@@ -7,9 +7,13 @@ anti-diagonal synchronization, and off-target candidate collection.
 
 from dataclasses import dataclass
 import math
+import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
+
+# Global lock to synchronize simulated kernels when running in Numba CUDASIM mode
+_CUDASIM_LOCK = threading.Lock()
 
 from alignment.sequence_aligner import AlignmentResult, AlignmentType
 from cuda_engine.device_manager import DeviceManager
@@ -445,19 +449,35 @@ class CUDABatchCRISPRScanner:
 
         blocks = (num_windows + self.threads_per_block - 1) // self.threads_per_block
 
-        batch_crispr_scan_kernel[blocks, self.threads_per_block](
-            d_target,
-            d_guide,
-            d_hit_positions,
-            d_hit_scores,
-            d_hit_mismatches,
-            d_hit_count,
-            self.max_hits,
-            self.max_mismatches,
-            self.match_score,
-            self.mismatch_penalty,
-        )
-        DeviceManager.synchronize()
+        if DeviceManager.is_simulator():
+            with _CUDASIM_LOCK:
+                batch_crispr_scan_kernel[blocks, self.threads_per_block](
+                    d_target,
+                    d_guide,
+                    d_hit_positions,
+                    d_hit_scores,
+                    d_hit_mismatches,
+                    d_hit_count,
+                    self.max_hits,
+                    self.max_mismatches,
+                    self.match_score,
+                    self.mismatch_penalty,
+                )
+                DeviceManager.synchronize()
+        else:
+            batch_crispr_scan_kernel[blocks, self.threads_per_block](
+                d_target,
+                d_guide,
+                d_hit_positions,
+                d_hit_scores,
+                d_hit_mismatches,
+                d_hit_count,
+                self.max_hits,
+                self.max_mismatches,
+                self.match_score,
+                self.mismatch_penalty,
+            )
+            DeviceManager.synchronize()
 
         # 4. Device -> Host Memory Transfer
         h_count = self.memory_manager.to_host(d_hit_count)[0]
