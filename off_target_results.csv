@@ -1,0 +1,6 @@
+chromosome,start_position,end_position,strand,target_sequence,pam_sequence,mismatch_count,mismatch_positions,seed_mismatches,gc_content,candidate_score,priority
+chr1_test,4,27,+,ACGTACGTACGTACGTACGT,AGG,0,,0,50.0,100.0,Priority 1
+chr1_test,31,54,+,ACGTACGTACGTACGTACGT,AGG,0,,0,50.0,100.0,Priority 1
+chr1_test,28,51,-,ACGTACGTACGTACGTACGT,GGG,0,,0,50.0,100.0,Priority 1
+chr2_test,4,27,+,ACGTACGTACGTACGTACGT,AGG,0,,0,50.0,100.0,Priority 1
+chr2_test,31,54,+,ACGTACGTACGTACGTACGA,AGG,1,20,1,50.0,80,Priority 2

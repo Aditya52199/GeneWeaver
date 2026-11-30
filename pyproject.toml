@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geneweaver"
+version = "0.2.0"
+description = "PAM-aware CRISPR candidate site analysis with optional CUDA and Dask backends"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "biopython>=1.83"]
+
+[project.optional-dependencies]
+gpu = ["numba>=0.60"]
+distributed = ["dask[distributed]>=2024.1"]
+dashboard = ["textual>=0.50", "rich>=13"]
+monitor = ["psutil>=5.9"]
+benchmark = ["pandas>=2.1"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+geneweaver = "geneweaver.main:main"
+
+[tool.setuptools.packages.find]
+include = ["geneweaver*"]
