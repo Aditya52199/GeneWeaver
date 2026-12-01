@@ -1,0 +1,22 @@
+{
+    "project": "GeneWeaver",
+    "checked_at_utc": "2026-11-15T05:12:15.660945+00:00",
+    "system": {
+        "operating_system": "Windows-11-10.0.26300-SP0",
+        "python_version": "3.13.6"
+    },
+    "numba": {
+        "installed": true,
+        "version": "0.68.1"
+    },
+    "cuda": {
+        "available": false,
+        "gpu_name": null,
+        "compute_capability": null,
+        "total_memory_mb": null,
+        "multiprocessor_count": null,
+        "status": "CUDA device unavailable"
+    },
+    "execution_mode": "CPU",
+    "message": "Numba is installed, but no usable CUDA device was detected. Check your NVIDIA GPU, driver and CUDA compatibility."
+}
