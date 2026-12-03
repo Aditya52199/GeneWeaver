@@ -11,6 +11,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
+from alignment.off_target_scoring import BiologicalScoringMatrix
 from cuda_engine.device_manager import DeviceManager
 from cuda_engine.gpu_matcher import CUDABatchCRISPRScanner, OffTargetHit
 
@@ -69,6 +70,7 @@ def process_chunk_batch_on_gpu(
             pass
 
     scanner = CUDABatchCRISPRScanner(max_mismatches=max_mismatches)
+    scoring_matrix = BiologicalScoringMatrix()
     total_bp = 0
     all_hits: List[Dict[str, Any]] = []
 
@@ -97,6 +99,7 @@ def process_chunk_batch_on_gpu(
         start_offset = item.get("start_pos", 0)
 
         for h in detected_hits:
+            bio_score = scoring_matrix.score_off_target(guide_sequence, h.sequence)
             all_hits.append({
                 "chromosome": chr_name,
                 "global_position": start_offset + h.position,
@@ -106,6 +109,12 @@ def process_chunk_batch_on_gpu(
                 "sequence": h.sequence,
                 "pam": h.pam,
                 "gpu_id": target_gpu_id,
+                "severity_score": bio_score.severity_score,
+                "mit_score": bio_score.mit_score,
+                "severity_tier": bio_score.severity_tier.value,
+                "seed_mismatches": bio_score.seed_mismatches,
+                "distal_mismatches": bio_score.distal_mismatches,
+                "mismatch_positions": list(bio_score.mismatch_positions),
             })
 
     elapsed = time.perf_counter() - start_time

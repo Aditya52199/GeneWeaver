@@ -124,11 +124,14 @@ class ResultCollector:
         min_bp = min(bp_list) if bp_list else 0
         imbalance = ((max_bp - min_bp) / max_bp * 100.0) if max_bp > 0 else 0.0
 
-        # Collect and sort all hits by score descending
+        # Collect and sort all hits by biological severity descending, then raw alignment score
         all_hits: List[Dict[str, Any]] = []
         for r in worker_results:
             all_hits.extend(r.hits)
-        all_hits.sort(key=lambda h: h["score"], reverse=True)
+        all_hits.sort(
+            key=lambda h: (h.get("severity_score", h.get("score", 0)), h.get("score", 0)),
+            reverse=True,
+        )
 
         overall_throughput = (total_bp / wall_clock_time) if wall_clock_time > 0 else 0.0
 
